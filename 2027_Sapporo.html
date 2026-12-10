@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>北海道 13 人跨世代之旅｜隨身行動手冊</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF9F5',
+            lavender: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              800: '#5B21B6',
+            },
+            forest: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 隱藏橫向滾動條但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 平滑捲動與防止左右溢出 */
+    html, body {
+      overflow-x: hidden;
+      background-color: #FAF9F5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 勾選完成時的刪除線與淡化過渡 */
+    .item-done {
+      opacity: 0.65;
+      background-color: #F3F4F6 !important;
+    }
+    .item-done .item-title {
+      text-decoration: line-through;
+      color: #6B7280;
+    }
+  </style>
+</head>
+<body class="bg-cream text-slate-800 antialiased pb-24 select-none sm:select-auto">
+
+  <!-- ==================== 頂部固定導航與基本資訊 (Sticky Header) ==================== -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-lavender-800 via-lavender-700 to-forest-800 text-white shadow-md">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg">🌿</span>
+            <h1 class="text-lg sm:text-xl font-black tracking-tight leading-tight">北海道 13 人跨世代之旅</h1>
+          </div>
+          <p class="text-xs sm:text-sm text-lavender-100 mt-0.5 font-medium">
+            2027/06/29 (二) – 07/06 (二)｜8天7夜
+          </p>
+        </div>
+        <!-- 航班速查按鈕 -->
+        <button onclick="toggleFlightModal(true)" class="shrink-0 bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-xl px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 border border-white/25">
+          <span>✈️</span>
+          <span>星宇航班</span>
+        </button>
+      </div>
+
+      <!-- 團員組成標籤 -->
+      <div class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] sm:text-xs">
+        <span class="bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full font-bold">👨‍👩‍👧‍👦 7大6小 (共13人)</span>
+        <span class="bg-forest-600/80 px-2 py-0.5 rounded-full font-medium">👴 含長者</span>
+        <span class="bg-amber-500/90 text-slate-950 px-2 py-0.5 rounded-full font-bold">🧒 5 / 7 / 8×3 / 12歲</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容區 (Main Content Container) ==================== -->
+  <main class="max-w-2xl mx-auto px-3.5 pt-3">
+
+    <!-- ===================================================================== -->
+    <!-- 分頁一：📅 每日行程 (Daily Itinerary)                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-itinerary" class="tab-panel space-y-3">
+      
+      <!-- 篩選與操作列 -->
+      <div class="flex items-center justify-between gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200/80">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold">
+          <button onclick="setDayFilter('all')" id="filter-all" class="filter-btn px-2.5 py-1.5 rounded-xl bg-lavender-700 text-white shrink-0 transition">全部 8 天</button>
+          <button onclick="setDayFilter('charter')" id="filter-charter" class="filter-btn px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0 transition">🚐 包車日 (D3-D4)</button>
+          <button onclick="setDayFilter('jr')" id="filter-jr" class="filter-btn px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0 transition">🚆 軌道/市區</button>
+        </div>
+        <button onclick="toggleExpandAll()" id="btn-expand-all" class="shrink-0 text-xs font-bold text-lavender-700 bg-lavender-50 hover:bg-lavender-100 px-2.5 py-1.5 rounded-xl border border-lavender-200 transition">
+          收合全部
+        </button>
+      </div>
+
+      <!-- 橫向滑動日期膠囊 (Day Pills) -->
+      <div id="day-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <!-- 由 JS 動態生成 D1 ~ D8 膠囊按鈕 -->
+      </div>
+
+      <!-- 每日行程卡片容器 -->
+      <div id="itinerary-list" class="space-y-4">
+        <!-- 由 JS 動態生成每日行程時間軸 -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 分頁二：🚨 應變 SOP (Contingency & Emergency SOP)                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-sop" class="tab-panel hidden space-y-4">
+      
+      <!-- 三大行政紅線 KPI -->
+      <div class="bg-gradient-to-br from-rose-50 to-orange-50 border-2 border-rose-200 rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center gap-2 mb-2.5">
+          <span class="text-xl">🛡️</span>
+          <h2 class="text-base font-black text-rose-900">跨世代團隊三大行政紅線</h2>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-white rounded-xl p-2.5 border border-rose-100 shadow-xs">
+            <div class="text-lg font-black text-rose-600">≤ 45分</div>
+            <div class="text-[11px] font-bold text-slate-700 mt-0.5">單次連續步行</div>
+            <div class="text-[10px] text-slate-500">長者/幼童體力上限</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-rose-100 shadow-xs">
+            <div class="text-lg font-black text-amber-600">+20分</div>
+            <div class="text-[11px] font-bold text-slate-700 mt-0.5">轉乘緩衝時間</div>
+            <div class="text-[10px] text-slate-500">移動速率抓 1.3 倍</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-rose-100 shadow-xs">
+            <div class="text-lg font-black text-forest-700">¥5萬+</div>
+            <div class="text-[11px] font-bold text-slate-700 mt-0.5">隨身現金儲備</div>
+            <div class="text-[10px] text-slate-500">含1萬零錢/地鐵券</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 關鍵餐廳預約與一鍵撥號速查卡 -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-base font-black text-slate-800 flex items-center gap-1.5">
+            <span>🍽️</span> 關鍵已預約餐廳速查
+          </h2>
+          <span class="text-[11px] font-bold bg-forest-100 text-forest-800 px-2 py-0.5 rounded-full">13人大型訂位</span>
+        </div>
+        <div class="space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-lavender-700">6/30 (三) 17:30｜D2 晚餐</div>
+              <div class="text-sm font-black text-slate-900">札幌啤酒園（Kessel Hall）</div>
+              <div class="text-xs text-slate-600">成吉思汗烤肉｜札幌站北口公車約 7 分</div>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=札幌ビール園+ケッセルホール" target="_blank" rel="noopener" class="shrink-0 bg-lavender-100 text-lavender-800 hover:bg-lavender-200 px-3 py-2 rounded-xl text-xs font-bold">
+              📍 地圖
+            </a>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-amber-800">7/3 (六) 11:30｜D5 午餐</div>
+              <div class="text-sm font-black text-slate-900">小樽 政壽司 本店</div>
+              <div class="text-xs text-slate-600">週六正常營業｜電話：0134-64-1101</div>
+            </div>
+            <a href="tel:0134641101" class="shrink-0 bg-forest-600 text-white hover:bg-forest-700 active:scale-95 transition px-3 py-2 rounded-xl text-xs font-bold shadow-xs flex items-center gap-1">
+              <span>📞</span> 撥號
+            </a>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-lavender-700">7/4 (日) 18:00｜D6 晚餐</div>
+              <div class="text-sm font-black text-slate-900">札幌かに本家 站前本店</div>
+              <div class="text-xs text-slate-600">含兒童會席｜JR 札幌站步行 2 分</div>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=札幌かに本家+札幌駅前本店" target="_blank" rel="noopener" class="shrink-0 bg-lavender-100 text-lavender-800 hover:bg-lavender-200 px-3 py-2 rounded-xl text-xs font-bold">
+              📍 地圖
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 四大現場應變 SOP 決策卡 -->
+      <div class="space-y-2.5">
+        <h2 class="text-base font-black text-slate-800 px-1 flex items-center gap-1.5">
+          <span>🚨</span> 現場動態應變與撤退 SOP（點擊展開）
+        </h2>
+        <div id="sop-list" class="space-y-2.5">
+          <!-- 由 JS 動態生成四大 SOP 手風琴卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 分頁三：💴 預算票務 (Budget & Tickets)                                -->
+    <!-- ===================================================================== -->
+    <section id="tab-budget" class="tab-panel hidden space-y-4">
+      
+      <!-- 預算總覽大卡片 -->
+      <div class="bg-gradient-to-br from-forest-800 to-forest-700 text-white rounded-2xl p-4 shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">7大6小 固定門票與基本交通</span>
+          <span class="text-xs text-forest-100">幣別：日圓 (JPY)</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl sm:text-4xl font-black tracking-tight">¥ 172,000</span>
+          <span class="text-xs text-forest-100">預估總計</span>
+        </div>
+        <div class="mt-3 pt-3 border-t border-white/20 grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-white/10 rounded-xl p-2">
+            <div class="text-forest-100 text-[11px]">現金安全水位</div>
+            <div class="font-black text-sm mt-0.5">至少 ¥ 50,000</div>
+          </div>
+          <div class="bg-amber-400/25 border border-amber-300/40 rounded-xl p-2">
+            <div class="text-amber-200 text-[11px]">7/4 假日地鐵券 (限現金)</div>
+            <div class="font-black text-sm mt-0.5">大人520 / 小孩260</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 現金警告提示條 -->
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-xl text-xs text-amber-950 space-y-1 shadow-xs">
+        <div class="font-black text-sm flex items-center gap-1">
+          <span>⚠️</span> 7/4 (日) 假日地鐵環保券（ドニチカキップ）現金限制
+        </div>
+        <p class="leading-relaxed">
+          當日地鐵搭乘達 3 次以上，全員統一購買一日券（大人 ¥520、小孩 ¥260、5歲免費）。<strong>現場購票機台僅限日圓現金支付</strong>，請預先備妥至少 ¥10,000 小鈔與零錢。
+        </p>
+      </div>
+
+      <!-- 票價資格速查卡 -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+        <h2 class="text-base font-black text-slate-800 mb-2.5 flex items-center gap-1.5">
+          <span>🎫</span> 跨世代年齡與票種資格速查
+        </h2>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-forest-50 border border-forest-200">
+            <div class="font-black text-forest-800">👶 5 歲幼童 (1名)</div>
+            <div class="text-slate-700 mt-1 leading-snug">JR 鐵道、市區地鐵、藻岩山與天狗山纜車均享<strong>免費</strong>。</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+            <div class="font-black text-sky-800">🧒 7–8 歲兒童 (4名)</div>
+            <div class="text-slate-700 mt-1 leading-snug">適用「小學生 / 兒童票」（約成人半價）；動物園與紅磚廳舍免費。</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="font-black text-amber-800">🎒 12 歲兒童 (1名)</div>
+            <div class="text-slate-700 mt-1 leading-snug"><strong>關鍵核對：</strong>視 2027/6 月底為小學生或國中生決定票種（國中生部分視同大人）。</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-lavender-50 border border-lavender-200">
+            <div class="font-black text-lavender-800">👴 長者與成人 (7名)</div>
+            <div class="text-slate-700 mt-1 leading-snug">日本無外國旅客敬老優惠，長者全數依<strong>大人票價</strong>核算。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10項固定支出明細表 -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-black text-slate-800">📊 已知固定支出明細（10 項）</h2>
+          <span class="text-xs font-bold text-slate-500">合計約 ¥172,000</span>
+        </div>
+        <div id="budget-items-list" class="divide-y divide-slate-100">
+          <!-- 由 JS 動態生成 10 項預算明細 -->
+        </div>
+      </div>
+
+      <!-- 未包含預算排除項 -->
+      <div class="bg-slate-100 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1.5 border border-slate-200">
+        <div class="font-black text-slate-800 text-sm">📌 以上總額「未包含」之變動/專案支出：</div>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>星宇航空桃園－新千歲來回機票費用</li>
+          <li>札幌市區飯店或 Airbnb 包棟住宿費用</li>
+          <li>全程每日餐飲費用（含札幌啤酒園、政壽司、かに本家）</li>
+          <li>7/1 與 7/2 共兩日之包車服務費用（中巴或兩台九人座）</li>
+          <li>市區路線公車車資與各園區個人購物/體驗費用</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 分頁四：✅ 行前管制 (Pre-trip Checklist)                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-4">
+      
+      <!-- 進度條卡片 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-1.5">
+          <h2 class="text-base font-black text-slate-800">✅ 行政預訂與出發前管制進度</h2>
+          <span id="checklist-progress-text" class="text-sm font-black text-lavender-700">0 / 0</span>
+        </div>
+        <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="bg-gradient-to-r from-lavender-600 to-forest-600 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-xs">
+          <span class="text-slate-500">勾選紀錄自動儲存於手機本機</span>
+          <div class="flex items-center gap-2">
+            <button onclick="exportSummary()" class="bg-lavender-50 text-lavender-700 hover:bg-lavender-100 font-bold px-2.5 py-1 rounded-lg border border-lavender-200 transition">
+              📋 複製進度摘要
+            </button>
+            <button onclick="showResetConfirm()" class="text-slate-400 hover:text-rose-600 font-medium px-2 py-1">
+              重置
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 管制清單分類容器 -->
+      <div id="checklist-container" class="space-y-3">
+        <!-- 由 JS 動態生成分類檢查項目 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 底部固定導航欄 (Bottom Navigation Bar) ==================== -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('itinerary')" id="nav-itinerary" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-lavender-700 font-black transition">
+        <span class="text-xl leading-none">📅</span>
+        <span class="text-[11px]">每日行程</span>
+      </button>
+      <button onclick="switchTab('sop')" id="nav-sop" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition">
+        <span class="text-xl leading-none">🚨</span>
+        <span class="text-[11px]">應變 SOP</span>
+      </button>
+      <button onclick="switchTab('budget')" id="nav-budget" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition">
+        <span class="text-xl leading-none">💴</span>
+        <span class="text-[11px]">預算票務</span>
+      </button>
+      <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium transition">
+        <span class="text-xl leading-none">✅</span>
+        <span class="text-[11px]">行前管制</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== 星宇航班資訊彈窗 (Flight Modal) ==================== -->
+  <div id="flight-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="toggleFlightModal(false)">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">✈️</span>
+          <div>
+            <h3 class="text-base font-black text-slate-900">星宇航空直飛航班資訊</h3>
+            <p class="text-xs text-slate-500">桃園 (TPE) ⇄ 新千歲 (CTS)</p>
+          </div>
+        </div>
+        <button onclick="toggleFlightModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div class="p-3 rounded-2xl bg-lavender-50 border border-lavender-200">
+          <div class="flex justify-between items-center text-xs font-bold text-lavender-800 mb-1">
+            <span>去程｜2027/06/29 (二)</span>
+            <span class="bg-lavender-700 text-white px-2 py-0.5 rounded-md">JX850</span>
+          </div>
+          <div class="flex items-center justify-between font-black text-base text-slate-900 mt-1">
+            <div>10:05 <span class="text-xs font-medium text-slate-500">桃園 TPE</span></div>
+            <div class="text-xs font-bold text-slate-400">── 4h05m ──▶</div>
+            <div>15:10 <span class="text-xs font-medium text-slate-500">新千歲 CTS</span></div>
+          </div>
+          <div class="text-xs text-slate-600 mt-1.5">入境與提領行李預留 80 分鐘，預計 16:30 搭 JR。</div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-forest-50 border border-forest-200">
+          <div class="flex justify-between items-center text-xs font-bold text-forest-800 mb-1">
+            <span>回程｜2027/07/06 (二)</span>
+            <span class="bg-forest-700 text-white px-2 py-0.5 rounded-md">JX851</span>
+          </div>
+          <div class="flex items-center justify-between font-black text-base text-slate-900 mt-1">
+            <div>16:25 <span class="text-xs font-medium text-slate-500">新千歲 CTS</span></div>
+            <div class="text-xs font-bold text-slate-400">── 4h10m ──▶</div>
+            <div>19:35 <span class="text-xs font-medium text-slate-500">桃園 TPE</span></div>
+          </div>
+          <div class="text-xs text-slate-600 mt-1.5">10:00 退房，11:00 搭 JR 前往機場掛行李與採買。</div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+        ⚠️ 航班時刻依 2027 年星宇航空最終公告為準，請於 2027 年 5 月底進行二次確認。
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 自訂確認重置彈窗 (取代 confirm) ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeResetConfirm()">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <h3 class="text-base font-black text-slate-900">確定要重置所有勾選進度嗎？</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">這將會清除「每日行程」與「行前管制清單」中所有已打勾的項目紀錄，無法復原。</p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetConfirm()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">取消</button>
+        <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700">確定重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 輕量提示吐司 (Toast Message) ==================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/90 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg transition-opacity">
+    已複製到剪貼簿
+  </div>
+
+  <!-- ==================== 應用程式資料與互動邏輯 (JavaScript) ==================== -->
+  <script>
+    // 1. 完整 8 天 7 夜行程資料
+    const ITINERARY_DATA = [
+      {
+        day: 'D1',
+        date: '06/29 (二)',
+        title: '抵達札幌與市區銜接',
+        category: 'jr',
+        badge: '✈️ 抵達日｜分桌晚餐',
+        badgeColor: 'bg-lavender-100 text-lavender-800',
+        summary: '入境預留80分・JR機場快線・湯咖哩分桌策略',
+        events: [
+          {
+            id: 'd1-1',
+            time: '10:05–15:10',
+            place: '桃園 (TPE) → 新千歲機場 (CTS)',
+            transport: '星宇航空 JX850 直飛（4小時05分）',
+            note: '辦理入境與提領行李預留 80 分鐘緩衝時間。',
+            cost: '機票另計',
+            mapQuery: '新千歳空港'
+          },
+          {
+            id: 'd1-2',
+            time: '16:30',
+            place: '新千歲機場 → 札幌站',
+            transport: 'JR 快速 Airport 號（約 40 分鐘，每 12 分一班）',
+            note: '13人與大件行李多，上車前確認車廂行李放置區空間。',
+            cost: '大人 ¥1,230 / 小學生 ¥610 / 5歲免費',
+            mapQuery: 'JR札幌駅'
+          },
+          {
+            id: 'd1-3',
+            time: '17:30',
+            place: '札幌市區飯店辦理 Check-in',
+            transport: '步行（札幌站至大通區域一帶）',
+            note: '辦理入住手續、核對加床與發放房間鑰匙。',
+            cost: '住宿另計',
+            mapQuery: '札幌大通公園'
+          },
+          {
+            id: 'd1-4',
+            time: '18:30',
+            place: '晚餐：札幌湯咖哩',
+            transport: '步行',
+            note: '🚨 執行 SOP 3：13人尖峰無法單桌，直接分桌或分店用餐，避免排隊逾 20 分。',
+            cost: '依餐點實支',
+            mapQuery: '札幌 スープカレー'
+          },
+          {
+            id: 'd1-5',
+            time: '20:00',
+            place: '狸小路藥妝店、唐吉訶德採買',
+            transport: '步行（注意長者幼童步行≤45分）',
+            note: '狸小路多數小型店家 20:00 已打烊，集中逛大型藥妝與唐吉訶德。',
+            cost: '依個人採購',
+            mapQuery: '狸小路商店街'
+          }
+        ]
+      },
+      {
+        day: 'D2',
+        date: '06/30 (三)',
+        title: '札幌市區文化與景點巡禮',
+        category: 'jr',
+        badge: '🍺 啤酒園預約｜彈性夜景',
+        badgeColor: 'bg-sky-100 text-sky-800',
+        summary: '二條市場・北海道神宮・白色戀人・札幌啤酒園',
+        events: [
+          {
+            id: 'd2-1',
+            time: '08:30',
+            place: '二條市場享用海鮮早餐',
+            transport: '步行或搭乘地鐵',
+            note: '營業時間約 07:00–18:00（各店不同），視現場座位可分組入座。',
+            cost: '依餐點實支',
+            mapQuery: '二条市場 札幌'
+          },
+          {
+            id: 'd2-2',
+            time: '10:00',
+            place: '北海道神宮、圓山公園',
+            transport: '地鐵東西線至圓山公園站，步行',
+            note: '06:00–17:00 開放；林蔭步道平坦適合跨世代散步。',
+            cost: '免費參觀',
+            mapQuery: '北海道神宮'
+          },
+          {
+            id: 'd2-3',
+            time: '12:30',
+            place: '白色戀人公園',
+            transport: '地鐵至宮之澤站，步行約 7 分鐘',
+            note: '10:00–18:00（16:30 截止入館），適合兒童拍照與休息。',
+            cost: '大人 ¥800 / 小孩 ¥400',
+            mapQuery: '白い恋人パーク'
+          },
+          {
+            id: 'd2-4',
+            time: '16:00',
+            place: '大通公園、札幌電視塔',
+            transport: '地鐵返回大通站',
+            note: '公園戶外自由散步休憩，調節晚餐前體力。',
+            cost: '公園免費',
+            mapQuery: 'さっぽろテレビ塔'
+          },
+          {
+            id: 'd2-5',
+            time: '17:30',
+            place: '札幌啤酒園＊成吉思汗烤肉',
+            transport: '札幌站北口搭乘公車約 7 分鐘',
+            note: '✅ 已預約 Kessel Hall（ケッセルホール）｜＊2027年5月底二次確認。',
+            cost: '依烤肉方案實支',
+            mapQuery: 'サッポロビール園'
+          },
+          {
+            id: 'd2-6',
+            time: '20:00',
+            place: '藻岩山夜景（彈性取消項目）',
+            transport: '市電轉乘免費接駁車（預留 40 分以上）',
+            note: '🚨 執行 SOP 2：纜車末班 21:30；若團員疲憊或起霧下雨，領隊直接宣布取消回飯店。',
+            cost: '大人 ¥2,100 / 小孩 ¥1,050 / 5歲免費',
+            mapQuery: '藻岩山ロープウェイ'
+          }
+        ]
+      },
+      {
+        day: 'D3',
+        date: '07/01 (四)',
+        title: '旭山動物園與富良野專案',
+        category: 'charter',
+        badge: '🚐 包車日 1｜動物園主力',
+        badgeColor: 'bg-forest-100 text-forest-800',
+        summary: '專車直達旭山動物園・富田農場視體力彈性裁減',
+        events: [
+          {
+            id: 'd3-1',
+            time: '07:00',
+            place: '札幌飯店準時登車出發',
+            transport: '包車專車（中巴或兩台九人座，約 2.5 小時）',
+            note: '車上備妥兒童與長者輕食、飲水與暈車藥。',
+            cost: '包車專案費用',
+            mapQuery: '旭山動物園'
+          },
+          {
+            id: 'd3-2',
+            time: '09:30–13:30',
+            place: '旭山動物園參訪與園內午餐',
+            transport: '包車專車直達門口',
+            note: '09:30–17:15 營業；重點看企鵝、北極熊、海豹館。13:00 評估全員體力指數。',
+            cost: '大人 ¥1,400 / 國中以下免費',
+            mapQuery: '旭山動物園'
+          },
+          {
+            id: 'd3-3',
+            time: '15:00–16:30',
+            place: '富田農場＊參訪（彈性項目）',
+            transport: '包車車程約 1.5 小時',
+            note: '🚨 執行 SOP 1：7月初薰衣草尚未全開；若幼童/長者累了，直接取消此站提前返札幌！＊5月底核對花況。',
+            cost: '免費入園',
+            mapQuery: 'ファーム富田'
+          },
+          {
+            id: 'd3-4',
+            time: '19:30',
+            place: '返回札幌飯店休息',
+            transport: '包車車程約 3 小時（中途停靠休息站 1 次）',
+            note: '提醒全體上洗手間與伸展筋骨。',
+            cost: '—',
+            mapQuery: '札幌駅'
+          }
+        ]
+      },
+      {
+        day: 'D4',
+        date: '07/02 (五)',
+        title: '登別溫泉與自然景點專案',
+        category: 'charter',
+        badge: '🚐 包車日 2｜熊牧場＋泡湯',
+        badgeColor: 'bg-forest-100 text-forest-800',
+        summary: '登別熊牧場・地獄谷足湯・第一滝本館日歸溫泉',
+        events: [
+          {
+            id: 'd4-1',
+            time: '08:30',
+            place: '札幌飯店出發前往登別',
+            transport: '包車專車（車程約 1.5–2 小時）',
+            note: '出發前確認全員攜帶泡湯與足湯用毛巾。',
+            cost: '包車專案費用',
+            mapQuery: '登別温泉'
+          },
+          {
+            id: 'd4-2',
+            time: '10:30',
+            place: '登別熊牧場',
+            transport: '搭乘空中纜車約 7 分鐘上山',
+            note: '09:00–17:00 營業；可購買熊飼料讓小朋友體驗餵食。',
+            cost: '大人 ¥3,000–3,200 / 小孩 ¥1,500–1,600',
+            mapQuery: 'のぼりべつクマ牧場'
+          },
+          {
+            id: 'd4-3',
+            time: '12:30',
+            place: '登別溫泉街午餐',
+            transport: '步行',
+            note: '🚨 執行 SOP 4：導遊提前 15 分探路；客滿則拆兩組，或直接改去「第一滝本館」內餐廳用餐。',
+            cost: '依餐點實支',
+            mapQuery: '登別温泉街'
+          },
+          {
+            id: 'd4-4',
+            time: '13:30',
+            place: '登別地獄谷、大湯沼川天然足湯',
+            transport: '戶外步道步行（控管步行≤45分）',
+            note: '步道有硫磺氣味與部分階梯，留意幼童與長者腳步；足湯需自備毛巾擦腳。',
+            cost: '免費參觀',
+            mapQuery: '登別地獄谷'
+          },
+          {
+            id: 'd4-5',
+            time: '15:00',
+            place: '第一滝本館＊日歸泡湯',
+            transport: '步行（緊鄰地獄谷）',
+            note: '09:00–18:00 受理；擁有多種泉質大浴場與兒童戲水池。＊2027年5月底二次確認費用與時段。',
+            cost: '大人 ¥2,500 / 小孩 ¥1,500',
+            mapQuery: '第一滝本館'
+          },
+          {
+            id: 'd4-6',
+            time: '16:30',
+            place: '包車返回札幌市區',
+            transport: '包車專車（約 1.5–2 小時）',
+            note: '泡湯後於車上充分休息補充水分。',
+            cost: '—',
+            mapQuery: '札幌駅'
+          }
+        ]
+      },
+      {
+        day: 'D5',
+        date: '07/03 (六)',
+        title: '小樽港都軌道漫遊',
+        category: 'jr',
+        badge: '🚆 JR小樽｜政壽司預約',
+        badgeColor: 'bg-sky-100 text-sky-800',
+        summary: 'JR右側看海・三角市場・政壽司本店・天狗山纜車',
+        events: [
+          {
+            id: 'd5-1',
+            time: '08:30',
+            place: '札幌前往小樽',
+            transport: 'JR 快速列車（車程 32–50 分鐘）',
+            note: '💡 行政指令：建議指定劃位，或選擇行進方向「右側座位」欣賞石狩灣海景！',
+            cost: '單程大人 ¥800 / 小孩 ¥400 / 5歲免費',
+            mapQuery: 'JR小樽駅'
+          },
+          {
+            id: 'd5-2',
+            time: '09:30',
+            place: '三角市場、小樽運河',
+            transport: '步行（小樽站旁即三角市場）',
+            note: '運河區適合拍攝 13 人大團體紀念合照。',
+            cost: '免費參觀',
+            mapQuery: '小樽運河'
+          },
+          {
+            id: 'd5-3',
+            time: '11:30',
+            place: '小樽 政壽司 本店午餐',
+            transport: '步行',
+            note: '✅ 已電話預約（0134-64-1101）11:30 席位｜當日週六正常營業（週三公休）。',
+            cost: '客單價約 ¥5,000 起',
+            mapQuery: 'おたる政寿司 本店'
+          },
+          {
+            id: 'd5-4',
+            time: '13:30',
+            place: '堺町通：北一硝子、音樂盒堂、LeTAO',
+            transport: '步行（平坦商店街，適時進店坐下吃甜點）',
+            note: '09:00–18:00 營業；提醒兒童勿觸碰易碎玻璃工藝品。',
+            cost: '免費入店散步',
+            mapQuery: '小樽オルゴール堂 本館'
+          },
+          {
+            id: 'd5-5',
+            time: '16:00',
+            place: '天狗山纜車',
+            transport: '小樽站前搭乘公車約 20 分鐘',
+            note: '09:00–21:00 營業；俯瞰小樽港全景與花栗鼠公園。',
+            cost: '大人 ¥1,800 / 小孩 ¥900 / 5歲免費',
+            mapQuery: '小樽天狗山ロープウェイ'
+          },
+          {
+            id: 'd5-6',
+            time: '18:00',
+            place: '搭乘 JR 返回札幌市區',
+            transport: 'JR 快速列車（約 35–45 分鐘）',
+            note: '返回札幌市區自由晚餐與休息。',
+            cost: '單程大人 ¥800 / 小孩 ¥400 / 5歲免費',
+            mapQuery: 'JR札幌駅'
+          }
+        ]
+      },
+      {
+        day: 'D6',
+        date: '07/04 (日)',
+        title: '札幌市區文化與公園巡禮',
+        category: 'jr',
+        badge: '💴 假日地鐵券｜螃蟹大餐',
+        badgeColor: 'bg-amber-100 text-amber-900',
+        summary: '現金買地鐵一日券・紅磚廳舍・莫埃來沼・かに本家',
+        events: [
+          {
+            id: 'd6-1',
+            time: '09:30',
+            place: '購買「假日地鐵環保券 (ドニチカキップ)」',
+            transport: '札幌市營地鐵站售票機',
+            note: '⚠️ 財務警告：今日地鐵搭乘≥3次，全員買一日券（大人¥520/小孩¥260/5歲免費），機台「僅限日圓現金」！',
+            cost: '大人 ¥520 / 小孩 ¥260',
+            mapQuery: 'さっぽろ駅 地下鉄'
+          },
+          {
+            id: 'd6-2',
+            time: '10:00',
+            place: '北海道廳舊本廳舍（紅磚廳舍）、北大白楊並木',
+            transport: '步行',
+            note: '08:45–21:00 開放；綠意盎然適合親子散步拍照。',
+            cost: '大人 ¥300 / 國中以下免費',
+            mapQuery: '北海道庁旧本庁舎'
+          },
+          {
+            id: 'd6-3',
+            time: '12:30',
+            place: '午餐：札幌車站美食街',
+            transport: '步行',
+            note: '🚨 執行 SOP 3：假日午餐尖峰，13人執行分開用餐機制，各小組各自擇店快速用餐。',
+            cost: '依餐點實支',
+            mapQuery: '札幌ステラプレイス'
+          },
+          {
+            id: 'd6-4',
+            time: '14:00',
+            place: '莫埃來沼公園＊（Moerenuma Park）',
+            transport: '地鐵東豐線至環狀通東站，轉乘公車（約 1 小時）',
+            note: '玻璃金字塔 09:00–17:00 開放；大片草地與遊具非常適合放電。＊5月底確認營運時間。',
+            cost: '免費入園',
+            mapQuery: 'モエレ沼公園'
+          },
+          {
+            id: 'd6-5',
+            time: '18:00',
+            place: '晚餐：札幌かに本家 站前本店',
+            transport: 'JR 札幌站步行 2 分鐘',
+            note: '✅ 已預約 18:00 晚間餐位，並預訂兒童會席料理。',
+            cost: '晚餐套餐約 ¥7,000/人',
+            mapQuery: '札幌かに本家 札幌駅前本店'
+          }
+        ]
+      },
+      {
+        day: 'D7',
+        date: '07/05 (一)',
+        title: '市區綠地與商圈採購',
+        category: 'jr',
+        badge: '🛍️ 採購日｜打包整備',
+        badgeColor: 'bg-lavender-100 text-lavender-800',
+        summary: '中島公園・札幌站百貨商圈・三井 Outlet 北廣島',
+        events: [
+          {
+            id: 'd7-1',
+            time: '09:00',
+            place: '中島公園散步',
+            transport: '地鐵南北線至中島公園站',
+            note: '晨間湖畔與森林步道散步，輕鬆無負擔。',
+            cost: '免費參觀',
+            mapQuery: '中島公園 札幌'
+          },
+          {
+            id: 'd7-2',
+            time: '10:30',
+            place: '札幌站商圈採購',
+            transport: '地鐵返回札幌站',
+            note: '大丸百貨、Stellar Place 等（各店營業時間不同），注意退稅櫃台排隊時間。',
+            cost: '依個人採購',
+            mapQuery: '大丸札幌店'
+          },
+          {
+            id: 'd7-3',
+            time: '13:00',
+            place: '三井 Outlet Park 札幌北廣島',
+            transport: '地鐵東豐線至福住站，轉乘路線公車約 25 分鐘',
+            note: '10:00–20:00 營業；有室內美食街與兒童遊戲空間，長者可隨時坐下休息。',
+            cost: '公車車資另計',
+            mapQuery: '三井アウトレットパーク 札幌北広島'
+          },
+          {
+            id: 'd7-4',
+            time: '18:30',
+            place: '返回札幌飯店整理行李',
+            transport: '公車轉乘地鐵返回飯店',
+            note: '全員檢查戰利品重量、液體類與行動電源隨身規定，完成打包。',
+            cost: '—',
+            mapQuery: '札幌駅'
+          }
+        ]
+      },
+      {
+        day: 'D8',
+        date: '07/06 (二)',
+        title: '退房與返程回台',
+        category: 'jr',
+        badge: '✈️ 返程日｜JX851 16:25',
+        badgeColor: 'bg-rose-100 text-rose-800',
+        summary: '10:00 退房・JR 前往新千歲・機場最後伴手禮採買',
+        events: [
+          {
+            id: 'd8-1',
+            time: '10:00',
+            place: '辦理飯店退房手續',
+            transport: '步行',
+            note: '清點 13 人護照、隨身背包與房內遺留物品，結清房費。',
+            cost: '—',
+            mapQuery: 'JR札幌駅'
+          },
+          {
+            id: 'd8-2',
+            time: '11:00',
+            place: '札幌站前往新千歲機場',
+            transport: 'JR 快速 Airport 號（約 40 分鐘）',
+            note: '預留充裕時間前往機場，避免午間人潮擁擠。',
+            cost: '大人 ¥1,230 / 小學生 ¥610 / 5歲免費',
+            mapQuery: '新千歳空港駅'
+          },
+          {
+            id: 'd8-3',
+            time: '12:00',
+            place: '行李托運與新千歲機場巡禮',
+            transport: '機場航廈內步行',
+            note: '完成星宇航空報到掛行李後，逛國內線伴手禮街、哆啦A夢樂園與享用午餐。',
+            cost: '依實支',
+            mapQuery: '新千歳空港 国内線ターミナル'
+          },
+          {
+            id: 'd8-4',
+            time: '16:25',
+            place: '登機返台（19:35 抵達桃園 TPE）',
+            transport: '星宇航空 JX851 直飛（4小時10分）',
+            note: '平安賦歸！結束 8 天 7 夜北海道跨世代之旅。',
+            cost: '—',
+            mapQuery: '桃園國際機場'
+          }
+        ]
+      }
+    ];
+
+    // 2. 四大現場應變 SOP 資料
+    const SOP_DATA = [
+      {
+        id: 'sop-1',
+        code: 'SOP 模組 1',
+        title: '旭山動物園與富良野彈性裁減機制',
+        when: '7/1 (四) 13:00 旭山動物園結束時',
+        trigger: '幼童（5–8歲）或長者出現疲態、情緒波動，或兒童強烈要求延長動物園停留時間。',
+        actions: [
+          '領隊即刻行使決策權，啟動「裁減富良野 / 富田農場」預案。',
+          '通知包車司機終止前往富良野（省去單程 1.5 小時車程負擔），直接調適路線返回札幌飯店。',
+          '背景合理性：北海道薰衣草盛開期在 7 月中下旬，7 月 1 日富田農場景觀效益有限，裁減對整體旅遊價值損害極小。'
+        ],
+        color: 'border-forest-300 bg-forest-50/40'
+      },
+      {
+        id: 'sop-2',
+        code: 'SOP 模組 2',
+        title: '藻岩山夜景彈性取消機制',
+        when: '6/30 (三) 19:30 札幌啤酒園晚餐結束時',
+        trigger: '當日累積步行步數過高、團員整體疲憊，或天候不佳（濃霧/降雨影響夜景能見度）。',
+        actions: [
+          '領隊直接宣布取消 20:00 藻岩山夜景行程（避免市電轉接駁車耗時 40 分鐘以上）。',
+          '全員由札幌啤酒園搭乘公車或分乘計程車直接返回飯店休息養精蓄銳。'
+        ],
+        color: 'border-lavender-300 bg-lavender-50/40'
+      },
+      {
+        id: 'sop-3',
+        code: 'SOP 模組 3',
+        title: '13 人大型團體用餐分流機制',
+        when: '6/29 18:30 湯咖哩、7/4 12:30 車站美食街等無法預約尖峰時段',
+        trigger: '現場排隊等候預估超過 20 分鐘，或店家無法一次提供 13 人連續座位。',
+        actions: [
+          '立即啟動「分桌或分店」SOP：將 13 人拆分為 2–3 個小組（例如：3大3小 / 4大3小）。',
+          '各組由 1–2 位大人帶隊，分頭進入不同鄰近店家或拆桌入座，杜絕因等大桌造成 1 小時以上延宕。'
+        ],
+        color: 'border-amber-300 bg-amber-50/40'
+      },
+      {
+        id: 'sop-4',
+        code: 'SOP 模組 4',
+        title: '登別溫泉街 13 人用餐預案',
+        when: '7/2 (五) 12:30 抵達登別溫泉街午餐時',
+        trigger: '溫泉街單一目標餐廳現場客滿，無法容納 13 人同時入座。',
+        actions: [
+          '事前探路：包車導遊或現場負責人提前 15 分鐘前往餐廳確認現場空間。',
+          '主預案：若無法一次容納，立即拆分為兩組於溫泉街不同餐廳同時用餐。',
+          '備用預案 (Fallback)：若整條溫泉街人潮擁擠，全員直接前往「第一滝本館」館內餐飲設施用餐，無縫接軌後續泡湯行程。'
+        ],
+        color: 'border-rose-300 bg-rose-50/40'
+      }
+    ];
+
+    // 3. 10 項固定預算明細資料
+    const BUDGET_DATA = [
+      { name: '白色戀人公園門票', calc: '大人 ¥800 × 7、小孩 ¥400 × 6', amount: '¥8,000' },
+      { name: '藻岩山纜車票', calc: '大人 ¥2,100 × 7、小孩 ¥1,050 × 5（5歲免費）', amount: '¥19,950' },
+      { name: '旭山動物園門票', calc: '大人 ¥1,400 × 7（國中以下免費）', amount: '¥9,800' },
+      { name: '登別熊牧場門票', calc: '採高價位核算：大人 ¥3,200 × 7、小孩 ¥1,600 × 6', amount: '¥32,000' },
+      { name: '第一滝本館日歸泡湯', calc: '大人 ¥2,500 × 7、小孩 ¥1,500 × 6', amount: '¥26,500' },
+      { name: '天狗山纜車票', calc: '大人 ¥1,800 × 7、小孩 ¥900 × 5（5歲免費）', amount: '¥17,100' },
+      { name: '紅磚廳舍門票', calc: '大人 ¥300 × 7（國中以下免費）', amount: '¥2,100' },
+      { name: 'JR 新千歲機場來回車資', calc: '大人 ¥1,230 × 7 × 2、小學生 ¥610 × 5 × 2（5歲免費）', amount: '¥23,320' },
+      { name: 'JR 小樽來回車資', calc: '大人 ¥800 × 7 × 2、小孩 ¥400 × 5 × 2（5歲免費）', amount: '¥15,200' },
+      { name: '市區地鐵與市電車資', calc: '全員市區軌道交通預估粗估支出（含 7/4 一日券）', amount: '約 ¥18,000' }
+    ];
+
+    // 4. 行前行政管制清單資料
+    const CHECKLIST_DATA = [
+      {
+        group: '🚐 交通與住宿行政預訂',
+        badge: '關鍵路徑',
+        items: [
+          { id: 'chk-1', text: '7/1 與 7/2 包車預訂：完成中型巴士（Medium Bus）或 2 台九人座預訂（支應旭川/富良野與登別）。' },
+          { id: 'chk-2', text: '札幌市區住宿確認：完成札幌站至大通一帶預訂，逐一核對兒童加床規定、不佔床年齡與額外收費。' },
+          { id: 'chk-3', text: '星宇航空航班確認：核對去程 JX850 (10:05–15:10) 與回程 JX851 (16:25–19:35) 13 人開票與座位。' }
+        ]
+      },
+      {
+        group: '🍽️ 13 人關鍵餐廳訂位',
+        badge: '必須提前預約',
+        items: [
+          { id: 'chk-4', text: '6/30 (三) 17:30 札幌啤酒園：完成成吉思汗烤肉預約（指定 Kessel Hall / ケッセルホール）。' },
+          { id: 'chk-5', text: '7/3 (六) 11:30 小樽政壽司本店：透過電話（0134-64-1101）完成 13 人午間訂位。' },
+          { id: 'chk-6', text: '7/4 (日) 18:00 札幌かに本家 站前本店：透過預約系統完成晚間餐位與兒童會席預約。' }
+        ]
+      },
+      {
+        group: '💴 資格核對與財務現金整備',
+        badge: '現金紅線',
+        items: [
+          { id: 'chk-7', text: '12 歲兒童學籍確認：確認出發時（2027/6/29）為「小學生」或「國中生」，精確劃分門票與車票種。' },
+          { id: 'chk-8', text: '日圓現金儲備：準備至少 ¥50,000 現金流（含 ¥10,000 以上零錢小鈔，支應 7/4 假日地鐵券購票機）。' },
+          { id: 'chk-9', text: '隨身裝備提醒：通知全體團員攜帶登別足湯與日歸泡湯用毛巾、幼童常備藥品與輕便雨具。' }
+        ]
+      },
+      {
+        group: '⚠️ 2027 年 5 月底官網二次核對清單（標註 ＊ 景點）',
+        badge: '2027/05 底執行',
+        items: [
+          { id: 'chk-10', text: '二次核對：札幌啤酒園（ケッセルホール）2027 年夏季營業時間與預約狀態。' },
+          { id: 'chk-11', text: '二次核對：富田農場 2027 年 7 月初開花狀況與開放時間（評估是否執行 SOP 1 裁減）。' },
+          { id: 'chk-12', text: '二次核對：登別第一滝本館 2027 年日歸泡湯開放時段與大人/兒童入浴費。' },
+          { id: 'chk-13', text: '二次核對：莫埃來沼公園玻璃金字塔及園區設施 2027 年 7 月營運時間。' }
+        ]
+      }
+    ];
+
+    // 狀態管理 (localStorage)
+    const STORAGE_KEY_EVENTS = 'hokkaido_2027_done_events_v1';
+    const STORAGE_KEY_CHECKS = 'hokkaido_2027_done_checks_v1';
+
+    let doneEvents = JSON.parse(localStorage.getItem(STORAGE_KEY_EVENTS) || '{}');
+    let doneChecks = JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKS) || '{}');
+    let currentFilter = 'all';
+    let allExpanded = true;
+
+    // 初始化應用程式
+    function initApp() {
+      renderDayPills();
+      renderItinerary();
+      renderSOP();
+      renderBudget();
+      renderChecklist();
+    }
+
+    // 分頁切換
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-lavender-700', 'font-black');
+        btn.classList.add('text-slate-500', 'font-medium');
+      });
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      activeBtn.classList.remove('text-slate-500', 'font-medium');
+      activeBtn.classList.add('text-lavender-700', 'font-black');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 渲染頂部日期快速跳轉膠囊
+    function renderDayPills() {
+      const container = document.getElementById('day-pills');
+      container.innerHTML = ITINERARY_DATA.map(day => `
+        <button onclick="scrollToDay('${day.day}')" class="shrink-0 bg-white hover:bg-lavender-50 active:scale-95 transition border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs flex items-center gap-1">
+          <span class="text-lavender-700 font-black">${day.day}</span>
+          <span>${day.date.split(' ')[0]}</span>
+        </button>
+      `).join('');
+    }
+
+    function scrollToDay(dayCode) {
+      if (currentFilter !== 'all') {
+        setDayFilter('all');
+      }
+      const el = document.getElementById(`card-${dayCode}`);
+      if (el) {
+        const body = document.getElementById(`body-${dayCode}`);
+        if (body && body.classList.contains('hidden')) {
+          body.classList.remove('hidden');
+        }
+        const y = el.getBoundingClientRect().top + window.scrollY - 105;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // 篩選包車日/軌道日
+    function setDayFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-lavender-700', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const active = document.getElementById(`filter-${filter}`);
+      active.classList.remove('bg-slate-100', 'text-slate-700');
+      active.classList.add('bg-lavender-700', 'text-white');
+      renderItinerary();
+    }
+
+    // 全部展開/收合
+    function toggleExpandAll() {
+      allExpanded = !allExpanded;
+      const btn = document.getElementById('btn-expand-all');
+      btn.textContent = allExpanded ? '收合全部' : '展開全部';
+      document.querySelectorAll('.day-body').forEach(el => {
+        if (allExpanded) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function toggleSingleDay(dayCode) {
+      const body = document.getElementById(`body-${dayCode}`);
+      body.classList.toggle('hidden');
+    }
+
+    // 切換行程完成勾選
+    function toggleEventDone(eventId) {
+      if (doneEvents[eventId]) {
+        delete doneEvents[eventId];
+      } else {
+        doneEvents[eventId] = true;
+      }
+      localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(doneEvents));
+      renderItinerary();
+    }
+
+    // 渲染每日行程時間軸
+    function renderItinerary() {
+      const container = document.getElementById('itinerary-list');
+      const filtered = ITINERARY_DATA.filter(d => currentFilter === 'all' || d.category === currentFilter);
+
+      container.innerHTML = filtered.map(day => {
+        const completedCount = day.events.filter(e => doneEvents[e.id]).length;
+        const totalCount = day.events.length;
+
+        return `
+          <article id="card-${day.day}" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <!-- 每日卡片標頭 (點擊可折疊) -->
+            <div onclick="toggleSingleDay('${day.day}')" class="p-3.5 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 cursor-pointer flex items-center justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="bg-lavender-700 text-white text-xs font-black px-2 py-0.5 rounded-lg">${day.day}</span>
+                  <span class="text-xs font-bold text-slate-500">${day.date}</span>
+                  <span class="${day.badgeColor} text-[11px] font-bold px-2 py-0.5 rounded-full">${day.badge}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-black text-slate-900 mt-1">${day.title}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${day.summary}</p>
+              </div>
+              <div class="shrink-0 text-right">
+                <span class="inline-block text-[11px] font-bold px-2 py-1 rounded-xl ${completedCount === totalCount ? 'bg-forest-100 text-forest-800' : 'bg-slate-100 text-slate-600'}">
+                  ${completedCount}/${totalCount} 完成
+                </span>
+              </div>
+            </div>
+
+            <!-- 時間軸內容區 -->
+            <div id="body-${day.day}" class="day-body ${allExpanded ? '' : 'hidden'} p-3.5 space-y-3">
+              ${day.events.map((ev, idx) => {
+                const isDone = !!doneEvents[ev.id];
+                const isSopAlert = ev.note.includes('SOP') || ev.note.includes('⚠️');
+                return `
+                  <div class="relative pl-5 border-l-2 ${isDone ? 'border-slate-300' : 'border-lavender-400'}">
+                    <!-- 時間軸圓點 -->
+                    <span class="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full ${isDone ? 'bg-slate-400' : 'bg-lavender-600 ring-4 ring-lavender-100'}"></span>
+                    
+                    <div class="p-3 rounded-xl border transition ${isDone ? 'item-done border-slate-200' : 'bg-cream/60 border-slate-200/80'}">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-black text-lavender-800 bg-lavender-100/80 px-2 py-0.5 rounded-md">${ev.time}</span>
+                        </div>
+                        <!-- 完成核取方塊 -->
+                        <label class="flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs active:scale-95 transition">
+                          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleEventDone('${ev.id}')" class="w-4 h-4 accent-forest-600 rounded cursor-pointer" />
+                          <span class="text-[11px] font-bold ${isDone ? 'text-forest-700' : 'text-slate-600'}">${isDone ? '已完成' : '打卡'}</span>
+                        </label>
+                      </div>
+
+                      <h4 class="item-title text-sm sm:text-base font-black text-slate-900 mt-1.5 leading-snug">${ev.place}</h4>
+
+                      <div class="mt-2 space-y-1.5 text-xs">
+                        <div class="flex items-start gap-1.5 text-slate-700">
+                          <span class="shrink-0">🚆</span>
+                          <span class="font-medium">${ev.transport}</span>
+                        </div>
+
+                        <div class="flex items-start gap-1.5 ${isSopAlert ? 'text-rose-900 bg-rose-50/90 p-2 rounded-lg border border-rose-200/80 font-medium' : 'text-slate-600'}">
+                          <span class="shrink-0">${isSopAlert ? '🚨' : '💡'}</span>
+                          <span class="leading-relaxed">${ev.note}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/60">
+                          <span class="text-[11px] font-bold text-forest-800 bg-forest-50 px-2 py-0.5 rounded-md border border-forest-200/70">
+                            💴 ${ev.cost}
+                          </span>
+                          <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.mapQuery)}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-lavender-700 hover:text-lavender-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs active:scale-95 transition">
+                            <span>📍</span> Google 地圖
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 渲染應變 SOP
+    function renderSOP() {
+      const container = document.getElementById('sop-list');
+      container.innerHTML = SOP_DATA.map((sop, index) => `
+        <div class="rounded-2xl border-2 ${sop.color} overflow-hidden shadow-xs">
+          <button onclick="toggleSopCard('${sop.id}')" class="w-full p-3.5 text-left flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-black bg-slate-900 text-white px-2 py-0.5 rounded-md">${sop.code}</span>
+                <span class="text-xs font-bold text-slate-600">${sop.when}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-black text-slate-900 mt-1">${sop.title}</h3>
+            </div>
+            <span id="icon-${sop.id}" class="text-slate-500 font-black text-sm shrink-0">${index === 0 ? '▲' : '▼'}</span>
+          </button>
+          <div id="content-${sop.id}" class="${index === 0 ? '' : 'hidden'} px-3.5 pb-3.5 pt-1 border-t border-slate-200/60 bg-white/80 space-y-2 text-xs">
+            <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+              <span class="font-black">⚡ 觸發條件：</span>${sop.trigger}
+            </div>
+            <div class="space-y-1 text-slate-800">
+              <div class="font-black text-slate-900">📋 現場執行指令：</div>
+              <ul class="list-disc pl-4 space-y-1 leading-relaxed">
+                ${sop.actions.map(act => `<li>${act}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSopCard(id) {
+      const content = document.getElementById(`content-${id}`);
+      const icon = document.getElementById(`icon-${id}`);
+      const isHidden = content.classList.toggle('hidden');
+      icon.textContent = isHidden ? '▼' : '▲';
+    }
+
+    // 渲染預算明細
+    function renderBudget() {
+      const container = document.getElementById('budget-items-list');
+      container.innerHTML = BUDGET_DATA.map(item => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-slate-900">${item.name}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${item.calc}</div>
+          </div>
+          <div class="shrink-0 text-sm font-black text-forest-800 bg-forest-50 px-2.5 py-1 rounded-lg border border-forest-100">
+            ${item.amount}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 渲染行前管制清單
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      let total = 0;
+      let checked = 0;
+
+      container.innerHTML = CHECKLIST_DATA.map(group => {
+        const itemsHtml = group.items.map(item => {
+          total++;
+          const isChecked = !!doneChecks[item.id];
+          if (isChecked) checked++;
+
+          return `
+            <label class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${isChecked ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200/90 hover:border-lavender-300'}">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}')" class="mt-0.5 w-5 h-5 accent-lavender-700 rounded cursor-pointer shrink-0" />
+              <span class="text-xs sm:text-sm leading-relaxed ${isChecked ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${item.text}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-black text-slate-900">${group.group}</h3>
+              <span class="shrink-0 text-[10px] font-bold bg-lavender-100 text-lavender-800 px-2 py-0.5 rounded-full">${group.badge}</span>
+            </div>
+            <div class="space-y-2">
+              ${itemsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('checklist-progress-text').textContent = `${checked} / ${total}`;
+      const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+    }
+
+    function toggleCheckItem(id) {
+      if (doneChecks[id]) {
+        delete doneChecks[id];
+      } else {
+        doneChecks[id] = true;
+      }
+      localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(doneChecks));
+      renderChecklist();
+    }
+
+    // 航班資訊彈窗控制
+    function toggleFlightModal(show) {
+      const modal = document.getElementById('flight-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    // 重置確認彈窗
+    function showResetConfirm() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetConfirm() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetAll() {
+      doneEvents = {};
+      doneChecks = {};
+      localStorage.removeItem(STORAGE_KEY_EVENTS);
+      localStorage.removeItem(STORAGE_KEY_CHECKS);
+      renderItinerary();
+      renderChecklist();
+      closeResetConfirm();
+      showToast('已重置所有勾選進度');
+    }
+
+    // 匯出文字進度摘要並複製到剪貼簿
+    function exportSummary() {
+      const totalChecks = CHECKLIST_DATA.reduce((acc, g) => acc + g.items.length, 0);
+      const doneChecksCount = Object.keys(doneChecks).length;
+      const totalEvents = ITINERARY_DATA.reduce((acc, d) => acc + d.events.length, 0);
+      const doneEventsCount = Object.keys(doneEvents).length;
+
+      let lines = [
+        '【2027 北海道 13 人跨世代之旅｜行政進度摘要】',
+        '日期：2027/06/29 - 07/06 (8天7夜｜7大6小)',
+        `行前管制進度：${doneChecksCount} / ${totalChecks} 項完成`,
+        `現場行程打卡：${doneEventsCount} / ${totalEvents} 站完成`,
+        '--- 未完成行前待辦 ---'
+      ];
+
+      CHECKLIST_DATA.forEach(g => {
+        g.items.forEach(item => {
+          if (!doneChecks[item.id]) {
+            lines.push(`☐ ${item.text}`);
+          }
+        });
+      });
+
+      const summaryText = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製行政進度摘要，可直接貼到 LINE 群組！');
+      } catch (err) {
+        showToast('複製失敗，請手動截圖分享');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
